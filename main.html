@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fashion Store - Collections</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+ <style>
+    body {
+      font-family: 'Montserrat', sans-serif;
+      background-color: #fdf7f9;
+      padding: 20px;
+    }
+    h2 {
+      text-align: center;
+      color: #C2185B;
+      margin-bottom: 25px;
+    }
+    .category-tabs {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    .category-tab {
+      padding: 8px 25px;
+      border-radius: 25px;
+      border: 2px solid #C2185B;
+      cursor: pointer;
+      background: transparent;
+      color: #C2185B;
+      transition: 0.3s;
+    }
+    .category-tab.active,
+    .category-tab:hover {
+      background-color: #C2185B;
+      color: #fff;
+    }
+    .card { transition: transform 0.3s; }
+    .card:hover { transform: translateY(-5px); }
+    .card-img-top { transition: transform 0.3s; object-fit: cover; height: 300px; background-color: #fff; }
+    .card-img-top:hover { transform: scale(1.05); }
+    .star-rating { color: #FFD700; margin-bottom: 5px; }
+
+.btn-pink {
+  background-color: #C2185B; /* Theme pink */
+  color: white;
+  border-radius: 25px;
+  transition: 0.3s;
+  border: none;
+}
+
+.btn-pink:hover {
+  background-color: #D4AF37; 
+}
+
+.btn-theme {
+  background-color: transparent;
+  color: #C2185B;
+  border: 2px solid #C2185B;
+  border-radius: 25px;
+  transition: 0.3s;
+}
+
+.btn-theme:hover {
+  background-color: #333333;
+  color: white;
+}
+
+    /* Cart icon */
+    .cart-icon {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      font-size: 24px;
+      cursor: pointer;
+      color: #C2185B;
+      z-index: 1000;
+    }
+    .cart-badge {
+      position: absolute;
+      top: -10px;
+      right: -10px;
+      background: #C2185B;
+      color: white;
+      font-size: 14px;
+      padding: 2px 6px;
+      border-radius: 50%;
+    }
+
+    /* Cart dropdown */
+    .cart-dropdown {
+      position: fixed;
+      top: 60px;
+      right: 20px;
+      width: 300px;
+      max-height: 400px;
+      overflow-y: auto;
+      background: white;
+      border: 1px solid #ddd;
+      border-radius: 10px;
+      box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+      display: none;
+      z-index: 1000;
+      padding: 10px;
+    }
+    .cart-item {
+      display: flex;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 10px;
+      border-bottom: 1px solid #eee;
+      padding-bottom: 5px;
+    }
+    .cart-item img {
+      width: 50px;
+      height: 50px;
+      object-fit: cover;
+      border-radius: 5px;
+    }
+    .cart-item-title {
+      flex: 1;
+      font-size: 14px;
+    }
+    .remove-btn {
+      background: #ff4da6;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      font-size: 12px;
+      padding: 2px 6px;
+      cursor: pointer;
+    }
+    .cart-total {
+      font-weight: bold;
+      text-align: right;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+
+<!-- Cart Icon -->
+<div class="cart-icon">
+  🛒
+  <span class="cart-badge" id="cartCount">0</span>
+</div>
+
+<!-- Cart Dropdown -->
+<div class="cart-dropdown" id="cartDropdown"></div>
+
+<h2>Our Collections</h2>
+
+<div class="category-tabs">
+  <button class="category-tab active" data-category="newArrival">New Arrival</button>
+  <button class="category-tab" data-category="winter">Winter</button>
+  <button class="category-tab" data-category="summer">Summer</button>
+  <button class="category-tab" data-category="accessories">Accessories</button>
+</div>
+
+<div class="container">
+  <div class="row" id="collection"></div>
+</div>
+
+<script>
+const cardsData = [
+  // --- New Arrival ---
+  { category: 'newArrival', img: 'new1.webp', title: '2 Pc Co-Ord Set', price: '6,590', desc: 'A black blended cord set...', rating: 4 },
+  { category: 'newArrival', img: 'new2.webp', title: '3 Pc Embroidered Suit', price: '5,210', desc: 'Light purple embroidered linen suit...', rating: 5 },
+  { category: 'newArrival', img: 'new3.webp', title: '3 Pc Printed Marina Suit', price: '8,390', desc: 'Digital printed marina...', rating: 4 },
+  { category: 'newArrival', img: 'new4.webp', title: 'Emerald Tide', price: '7,990', desc: 'Rich emerald green outfit...', rating: 5 },
+  { category: 'newArrival', img: 'new5.webp', title: 'Lilac Fields', price: '6,290', desc: 'Front-open kurta with fabric buttons...', rating: 4 },
+  { category: 'newArrival', img: 'new6.webp', title: 'Honey Beige', price: '7,990', desc: 'Chic mocha mousse co-ord set...', rating: 4 },
+  { category: 'newArrival', img: 'new7.webp', title: 'Hursil Dress', price: '11,999', desc: 'Soft solid black velvet fabric...', rating: 5 },
+  // --- Winter Collection ---
+  { category: 'winter', img: 'kaddar2.webp', title: '3Pc Embroidered Co-ords Khaddar Set', price: '7,750', desc: 'Three-piece khaddar with delicate embroidery...', rating: 5 },
+  { category: 'winter', img: 'velvet1.webp', title: 'Velvet Kaftan Shirt', price: '8,499', desc: 'Opulent velvet kaftan shirt...', rating: 4 },
+  { category: 'winter', img: 'velvet2.webp', title: 'Velvet Solid Set', price: '6,600', desc: 'Sleek solid velvet set...', rating: 4 },
+  { category: 'winter', img: 'velvet3.webp', title: 'Embroidered 2Pc Velvet Set', price: '10,867', desc: 'Two-piece velvet ensemble...', rating: 5 },
+  { category: 'winter', img: 'jacquard1.webp', title: '2Pc Lemon blossom Co-ords Jacquard Set', price: '7,990', desc: 'Intricate embroidered leaves...', rating: 4 },
+  { category: 'winter', img: 'kaddar5.jpg', title: 'Khaddar Printed Dress', price: '4,250', desc: 'Printed khaddar dress...', rating: 4 },
+  { category: 'winter', img: 'jacquard2.webp', title: '2Pc Grey Dawn Co-ords Jacquard Set', price: '5,025', desc: 'Captivating grey ensemble...', rating: 4 },
+  { category: 'winter', img: 'kaddar3.webp', title: 'Embroidered 2Pc Co-ords Set Khaddar', price: '4,515', desc: 'Two-piece khaddar co-ords...', rating: 5 },
+  { category: 'winter', img: 'kaddar4.webp', title: '3Pc Khaddar', price: '6,396', desc: 'Classic three-piece khaddar...', rating: 4 },
+  { category: 'winter', img: 'kotrai.jpg', title: '3Pc Kotrai Embroidered Dress', price: '5,499', desc: 'Printed khaddar dress showcasing lively hues...', rating: 4 },
+  { category: 'winter', img: 'kaddar1.webp', title: '2Pc Embroidered Khaddar Coords Set', price: '9,560', desc: 'Timeless khaddar co-ords set...', rating: 5 },
+   // --- Summer ---
+  { category: 'summer', img: 'pic1.webp', title: '3 Pc Printed Lawn Suit', price: '3,890', desc: 'White floral print shirt with matching dupatta & white pants. Stylish outfit for formal or casual wear.', rating: 4 },
+  { category: 'summer', img: 'pic2.webp', title: '3 Pc Printed Lawn Suit', price: '2,890', desc: 'Green floral print kurta set with pants & dupatta. Elegant outfit for everyday wear', rating: 5 },
+  { category: 'summer', img: 'pic3.webp', title: 'Cotton Viscose Dyed Tunic', price: '1,495', desc: 'Purple kurta with light blue pant', rating: 4 },
+  { category: 'summer', img: 'pic4.webp', title: 'Cotton silk 3 Pc Suit', price: '1,194', desc: 'Royal blue 3-piece outfit with printed kurta, trouser and dupatta', rating: 5 },
+  { category: 'summer', img: 'pic5.webp', title: 'Textured Dobby Printed Cord set', price: '2,994', desc: 'Printed 2-piece suit with straight kurta and matching trousers.', rating: 4 },
+  { category: 'summer', img: 'pic6.webp', title: '3 Pc Printed Neckline Embroidered Lawn Suit', price: '4,290', desc: 'Printed long kurta with matching trousers.', rating: 4 },
+  { category: 'summer', img: 'pic7.webp', title: '3 Pc Printed Lawn Suit', price: '3,890', desc: 'Blue lawn suit: embroidered top, matching pants, & dupatta. Casual chic.', rating: 5 },
+  { category: 'summer', img: 'pic8.webp', title: '3 Pc Embroidered Cotton Suit', price: '5,313', desc: 'Dark blue embroidered kurta with green‑orange floral chiffon dupatta.', rating: 5 },
+  { category: 'summer', img: 'pic9.webp', title: '3 Pc Embroidered Lawn Suit', price: '3,493', desc: 'White kurta with gray floral embroidery & gray dupatta.', rating: 5 },
+  { category: 'summer', img: 'pic10.webp', title: '3 Pc Embroidered Lawn Suit', price: '2,793', desc: 'Off-white kurta with golden floral embroidery & golden dupatta.', rating: 5 },
+  // --- Accessories ---
+  { category: 'accessories', img: 'Muffler.webp', title: 'Yarn dyed Muffler', price: '3,290', desc: 'Soft and warm yarn-dyed muffler.', rating: 4 },
+  { category: 'accessories', img: 'handbag1.webp', title: 'Maroon Handbag', price: '5,990', desc: 'Stylish maroon handbag...', rating: 4 },
+  { category: 'accessories', img: 'cuff bangle.webp', title: 'Cuff Bangle Gold Tone', price: '590', desc: 'Elegant gold-tone bangle...', rating: 3 },
+  { category: 'accessories', img: 'scarf.webp', title: 'Printed Scarf', price: '2,495', desc: 'Lightweight printed scarf...', rating: 4 },
+  { category: 'accessories', img: 'Earrings1.webp', title: 'Golden Hoop Earrings', price: '698', desc: 'Classic hoop earrings...', rating: 4 },
+  { category: 'accessories', img: 'necklace2.jpg', title: 'Rose & Green Stones Necklace', price: '2,195', desc: 'Layered necklace with stones...', rating: 4 },
+  { category: 'accessories', img: 'necklace1.webp', title: 'Gold-Plated Brass Necklace', price: '1,795', desc: 'Elegant gold-plated necklace...', rating: 4 },
+  { category: 'accessories', img: 'Stone Earrings.webp', title: 'White Pearl Pink Stone Earrings', price: '1,695', desc: 'Elegant pearl earrings...', rating: 4 },
+  { category: 'accessories', img: 'handbag2.webp', title: 'Black Shoulder Bag', price: '2,990', desc: 'Classic black shoulder bag...', rating: 4 },
+  { category: 'accessories', img: 'coat.webp', title: 'Brown Long Coat', price: '18,990', desc: 'Warm long coat made with premium wool...', rating: 5 }
+];
+
+// Store products in localStorage
+localStorage.setItem("allProducts", JSON.stringify(cardsData));
+
+// Cart logic
+let cart = JSON.parse(localStorage.getItem("cart")) || [];
+const cartCount = document.getElementById("cartCount");
+const cartDropdown = document.getElementById("cartDropdown");
+
+// Update cart badge and dropdown
+function updateCartBadge() {
+  cartCount.textContent = cart.length;
+  renderCartDropdown();
+}
+
+// Render cart dropdown
+function renderCartDropdown() {
+  cartDropdown.innerHTML = '';
+  let total = 0;
+  cart.forEach((item, index) => {
+    total += parseInt(item.price.replace(/,/g, ''));
+    const div = document.createElement('div');
+    div.className = 'cart-item';
+    div.innerHTML = `
+      <img src="${item.img}" alt="${item.title}">
+      <div class="cart-item-title">${item.title}<br>PKR ${item.price}</div>
+      <button class="remove-btn" data-index="${index}">X</button>
+    `;
+    cartDropdown.appendChild(div);
+  });
+  if(cart.length) {
+    const totalDiv = document.createElement('div');
+    totalDiv.className = 'cart-total';
+    totalDiv.textContent = 'Total: PKR ' + total.toLocaleString();
+    cartDropdown.appendChild(totalDiv);
+  } else {
+    const emptyDiv = document.createElement('div');
+    emptyDiv.textContent = 'Cart is empty';
+    cartDropdown.appendChild(emptyDiv);
+  }
+}
+updateCartBadge();
+
+// Toggle cart dropdown
+document.querySelector('.cart-icon').addEventListener('click', () => {
+  cartDropdown.style.display = cartDropdown.style.display === 'block' ? 'none' : 'block';
+});
+
+// Remove item
+cartDropdown.addEventListener('click', e => {
+  if(e.target.classList.contains('remove-btn')) {
+    const index = e.target.dataset.index;
+    cart.splice(index, 1);
+    localStorage.setItem("cart", JSON.stringify(cart));
+    updateCartBadge();
+  }
+});
+
+// Save selected product for product details page
+function saveProductDetails(title, price, img, desc, category, rating) {
+  localStorage.setItem("selectedProduct", JSON.stringify({ title, price, img, desc, category, rating }));
+}
+
+// Render collection cards
+const collectionDiv = document.getElementById('collection');
+cardsData.forEach(card => {
+  const stars = '★'.repeat(card.rating) + '☆'.repeat(5 - card.rating);
+  const col = document.createElement('div');
+  col.className = `col-12 col-sm-6 col-md-4 col-lg-3 mb-4 ${card.category}`;
+  col.innerHTML = `
+    <div class="card h-100 shadow-sm">
+      <img src="${card.img}" class="card-img-top" alt="${card.title}">
+      <div class="card-body text-center">
+        <div class="star-rating">${stars}</div>
+        <h5 class="card-title">${card.title}</h5>
+        <p class="card-text">PKR ${card.price}</p>
+       <div class="d-grid gap-2">
+  <a href="product-details.html" class="btn btn-theme btn-sm"
+     onclick="saveProductDetails('${card.title.replace(/'/g,"\\'")}', '${card.price}', '${card.img}', '${card.desc.replace(/'/g,"\\'")}', '${card.category}', ${card.rating})">
+     View Description
+  </a>
+  <button class="btn btn-pink btn-sm add-to-cart" data-title="${card.title}" data-price="${card.price}" data-img="${card.img}">
+     Add to Cart
+  </button>
+</div>
+
+  `;
+  collectionDiv.appendChild(col);
+});
+
+// Add to cart button
+document.addEventListener("click", e => {
+  if(e.target.classList.contains("add-to-cart")) {
+    const data = e.target.dataset;
+    cart.push({ title: data.title, price: data.price, img: data.img, size: "N/A" });
+    localStorage.setItem("cart", JSON.stringify(cart));
+    updateCartBadge();
+  }
+});
+
+// Category filter
+const tabs = document.querySelectorAll('.category-tab');
+tabs.forEach(tab => {
+  tab.addEventListener('click', () => {
+    tabs.forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    const category = tab.dataset.category;
+    document.querySelectorAll('#collection > div').forEach(col => {
+      col.style.display = col.classList.contains(category) ? 'block' : 'none';
+    });
+  });
+});
+
+// Show initial category
+document.querySelectorAll('#collection > div').forEach(col => {
+  col.style.display = col.classList.contains('newArrival') ? 'block' : 'none';
+});
+
+// Close cart dropdown on outside click
+document.addEventListener('click', (e) => {
+  if(!e.target.closest('.cart-icon') && !e.target.closest('#cartDropdown')) {
+    cartDropdown.style.display = 'none';
+  }
+});
+</script>
+
+</body>
+</html>
